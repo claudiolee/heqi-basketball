@@ -339,6 +339,8 @@ td.nm{text-align:left;font-weight:600}
 .sim-chip.used{opacity:.4}
 .sim-chip .tag{font-size:9.5px;font-weight:800;margin-left:4px}
 .sim-chip .tag.c0{color:var(--org)}.sim-chip .tag.c1{color:var(--blu)}.sim-chip .tag.c2{color:var(--grn)}
+.sim-dup{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--tx2);cursor:pointer;user-select:none;margin-left:auto}
+.sim-dup input{accent-color:var(--org);cursor:pointer}
 .sim-res{margin-top:14px}
 .sim-champ{background:linear-gradient(160deg,rgba(255,200,87,.16),rgba(255,140,66,.07));
   border:1px solid rgba(255,200,87,.4);border-radius:var(--r);padding:13px 14px;text-align:center}
@@ -2070,7 +2072,8 @@ function simRenderPool(){
   names.forEach(function(p){
     var u=used[p];
     var pr=simPR(p);
-    h+='<button class="sim-chip'+(u!=null?' used':'')+'" data-p="'+esc(p)+'">'+esc(p)+
+    var usedCls=u!=null&&!SIM.dup?' used':'';
+    h+='<button class="sim-chip'+usedCls+'" data-p="'+esc(p)+'">'+esc(p)+
        '<small>'+n1(pr?pr.pts:0)+'分/局</small>'+
        (u!=null?'<span class="tag c'+u+'">'+SIM_TN[u].charAt(0)+'</span>':'')+'</button>';
   });
@@ -2079,7 +2082,7 @@ function simRenderPool(){
     c.addEventListener('click',function(){
       var nm=c.getAttribute('data-p');
       var used2=simUsed();
-      if(used2[nm]!=null){
+      if(used2[nm]!=null&&!SIM.dup){
         SIM.active=[used2[nm],SIM.teams[used2[nm]].indexOf(nm)];
         simRenderTeams();simRenderPool();
         return;
@@ -2256,9 +2259,10 @@ function simRenderRes(){
 }
 function buildSim(root){
   var h='<div class="sim-head"><span class="sim-title">模拟一晚</span><span class="sim-badge">小游戏</span></div>'+
-    '<div class="sim-desc">自选三组球员（每组 4~5 人），按各人真实生涯数据模拟一整晚 '+SIM_NG+' 局（11 分制）：赢家留场、败队轮休；每人每晚抽五档当日状态，发挥夜夜不同；逐局直播跳出。</div>'+
+    '<div class="sim-desc">自选三组球员（每组 4~5 人），按各人真实生涯数据模拟一整晚 '+SIM_NG+' 局（11 分制）：赢家留场、败队轮休；每人每晚抽五档当日状态，发挥夜夜不同；逐局直播跳出。想看「五个 A 对五个 B」，勾选「允许同队重复选人」即可，纯娱乐对比。</div>'+
     '<div class="sim-actions"><button class="sim-btn" id="sim-rand">随机阵容</button>'+
-    '<button class="sim-btn" id="sim-clear">清空</button>'+
+        '<button class="sim-btn" id="sim-clear">清空</button>'+
+    '<label class="sim-dup"><input type="checkbox" id="sim-dup">允许同队重复选人</label>'+
     '<button class="sim-btn primary" id="sim-go" disabled>开始模拟 '+SIM_NG+' 局</button></div>'+
     '<div class="sim-teams" id="sim-teams"></div>'+
     '<div class="sim-pool-t"><div class="sec-t">球员池</div><input class="sim-search" id="sim-q" placeholder="搜索球员…"></div>'+
@@ -2287,6 +2291,7 @@ function buildSim(root){
     SIM.teams=[[],[],[]];SIM.active=null;SIM.res=null;simStopPlay();SIM.shown=0;
     simRenderTeams();simRenderPool();simUpdBtn();simRenderRes();
   });
+  $('#sim-dup',root).addEventListener('change',function(e){SIM.dup=e.target.checked;simRenderPool()});
   $('#sim-go',root).addEventListener('click',simRun);
   $('#sim-q',root).addEventListener('input',function(e){SIM.q=e.target.value.trim();simRenderPool()});
   simRenderTeams();simRenderPool();simUpdBtn();simRenderRes();
